@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>口袋笔记 · 个人知识库检索</title>
+<style>
+:root{--ink:#242443;--sub:#62647c;--line:#dfdfeb;--brand:#5240aa;--light:#f0edff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f7f7fb;font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1020px;margin:auto;padding:26px 32px 42px}
+button,input,select{color:inherit;font:inherit;min-width:0}button,select{cursor:pointer}
+button,select,input{background:white;border-radius:9px;border:1px solid var(--line);padding:7px 12px}
+button:hover,select:hover{border-color:#9486db}button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #8061e0;outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.02em;line-height:1.3}
+header,.brand,.row,.quick,.actions,.tags,.line{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.row,.line{justify-content:space-between}
+header{margin-bottom:26px}.brand{font-weight:700;letter-spacing:.04em;font-size:17px}
+.logo{display:flex;align-items:end;gap:3px;width:34px;height:34px;padding:8px;border-radius:10px;background:#433590}
+.logo i{width:4px;height:15px;background:#fff;border-radius:2px}.logo i:nth-child(2){height:19px}.logo i:last-child{background:#f8c882;transform:rotate(-12deg)}
+.actions,.caption,footer,.quick{font-size:13px;color:var(--sub)}#mode{background:#dff4eb;color:#276351;border-radius:20px;padding:4px 10px;font-weight:600}
+.actions button{color:var(--brand);font-weight:570}
+.hero{border-radius:20px;padding:26px 28px;background:#2e275d;color:#fff}
+.hero p{color:#d5cff9;margin:6px 0 20px;font-size:14px}
+.query{display:flex;align-items:center;gap:14px;background:white;color:var(--ink);border-radius:13px;padding:7px 10px 7px 19px}
+.query:focus-within{box-shadow:0 0 0 3px #afa3ef}
+.lens{width:16px;height:16px;flex:none;border:2px solid #655e9b;border-radius:50%;position:relative;margin-right:3px}
+.lens:after{content:"";position:absolute;height:2px;width:8px;background:#655e9b;transform:rotate(45deg);top:13px;left:10px}
+#q{flex:1;width:100%;border:0;padding:8px 0;font-size:17px;outline:none}
+#reset{border:0;color:var(--brand);font-size:13px;background:var(--light);font-weight:600}
+.quick{color:#d7d2f3;margin-top:14px;gap:8px}
+.quick button{color:white;background:#433a79;border-color:#564d8a;border-radius:20px;padding:3px 12px}
+.quick button:hover{border-color:white}
+.filters{display:grid;grid-template-columns:1.18fr 1fr 1.2fr 1.2fr;gap:12px;margin:19px 0 25px}
+.filters label{font-size:13px;color:var(--sub)}.filters input,.filters select{margin-top:5px;display:block;font-size:14px;width:100%;height:41px;color:var(--ink)}
+h2{font-size:19px}.row{margin-bottom:12px}.row select{font-size:13px}.caption{margin-right:auto}
+#results{display:grid;gap:13px;grid-template-columns:repeat(2,minmax(0,1fr))}
+article,.notice{background:white;border:1px solid var(--line);border-radius:15px;padding:19px 21px;overflow-wrap:anywhere}
+article{display:flex;flex-direction:column;box-shadow:0 3px 5px #443a8c04}
+article h3{margin:10px 0 4px;font-size:19px;line-height:1.5;white-space:pre-wrap}
+article p{color:#4b4e65;line-height:1.8;font-size:14px;margin-bottom:13px;white-space:pre-wrap}
+.line{font-size:12px;color:var(--sub);gap:4px}.line span{color:var(--brand);font-weight:600}
+time{font-variant-numeric:tabular-nums}.tags{gap:6px;margin-top:auto}
+.tags button{font-size:12px;padding:3px 9px;color:#555577;background:#f4f4f9;border-color:transparent}
+.tags button:hover,.tags button[aria-pressed=true]{color:var(--brand);border-color:#9886e2}
+mark{background:#ffdf91;color:#432e04;border-radius:3px}
+.notice{grid-column:1/-1;text-align:center;color:var(--sub);padding:32px}
+#more{display:block;margin:20px auto 0;color:var(--brand)}
+#message{color:#9c402d;margin:8px 0}
+[hidden]{display:none!important}
+footer{padding:18px 0;margin-top:20px;border-top:1px solid var(--line)}
+@media(max-width:720px){
+ main{padding:16px 14px 36px}header{margin-bottom:16px}.brand{font-size:16px}.hero{padding:20px 16px}
+ .actions{gap:6px;font-size:12px}.actions button{padding:6px 8px}
+ .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 20px}
+ .filters select,.filters input{padding:5px 7px}#results{grid-template-columns:1fr}
+ .query{gap:8px;padding-left:13px}#q{font-size:16px}#reset{padding:7px 8px}
+ .row{gap:6px}.caption{font-size:12px}article{padding:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>口袋笔记</div>
+<div class="actions"><span id="mode">虚构样例</span><button id="openFiles">打开本地 JSON</button><button id="forget" hidden>清除并返回样例</button></div>
+<input type="file" id="files" accept=".json,application/json" multiple hidden></header>
+<section class="hero">
+<h1>跨库搜索笔记</h1>
+<p>输入关键词，同时查找标题、正文和标签。多个词用空格分开，每个词都要匹配。</p>
+<div class="query"><span class="lens" aria-hidden="true"></span><input id="q" aria-label="搜索关键词" placeholder="搜索全部笔记" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="reset">重置筛选</button></div>
+<div class="quick" id="examples"><span>试一试</span><button>薄荷</button><button>薄荷 柠檬</button><button>玻璃瓶</button><button>记录</button></div>
+</section>
+<p role="alert" id="message" hidden></p>
+<section class="filters" aria-label="筛选条件">
+<label>笔记库<select id="library"></select></label><label>标签<select id="tag"></select></label>
+<label>开始日期<input type="date" id="since" autocomplete="off"></label>
+<label>结束日期<input type="date" id="until" autocomplete="off"></label>
+</section>
+<div class="row"><h2 id="count" role="status"></h2><span class="caption" id="stats"></span>
+<select id="sort" aria-label="排序"><option value="new">最新在前</option><option value="old">最早在前</option></select></div>
+<div id="results"></div><button id="more" hidden>再显示 30 篇</button>
+<footer>离线检索 · 本页只读取内置样例或你手动选择的 JSON 文件。选择文件会替换当前笔记集。页面不上传文件，也不把笔记保存在浏览器存储中。</footer>
+<noscript>请在浏览器中启用 JavaScript，或使用随附的 Python 工具。</noscript>
+</main>
+<script type="application/json" id="sample">[{"id":"n01","library":"手作室","title":"玻璃瓶里的纸月亮","body":"剪了三枚大小不同的纸月亮，沿细线穿起来挂在玻璃瓶里。轻轻转动瓶身，墙上的影子就从月牙变成了满月。","tags":["剪纸","光影"],"date":"2099-09-04"},{"id":"n02","library":"手作室","title":"一张纸折出的种子袋","body":"把方纸的两个角叠在一起，再将顶角塞进夹层，小袋子就能自己站稳。袋底多折一道，圆滚滚的纸珠也跑不掉了。","tags":["折纸","收纳"],"date":"2099-09-13"},{"id":"n03","library":"手作室","title":"落叶拓印的颜色记录","body":"用蜡笔侧面轻扫压着落叶的薄纸，叶脉像一条条细河浮出来。换成浅黄和深蓝交叠，纸上竟多了一片绿色小岛。","tags":["拓印","记录"],"date":"2099-10-06"},{"id":"n04","library":"手作室","title":"会转圈的云朵书签","body":"把两团白纸云分别贴在短棉线的两头，一团夹进书里，一团垂在书脊旁。翻到下一页，外面的云就慢慢转半圈。","tags":["书签","纸艺"],"date":"2099-11-18"},{"id":"n05","library":"阳台花园","title":"薄荷枝的白色小胡须","body":"把一枝薄荷插进透明玻璃瓶，隔着瓶壁画下水位线。几天后，水下的茎节冒出白须，用方格纸做背景就能记录根的长度。","tags":["薄荷","生根"],"date":"2099-09-08"},{"id":"n06","library":"阳台花园","title":"薄荷与柠檬的气味卡","body":"把薄荷叶和一小片柠檬皮分装在两只玻璃瓶里，瓶底贴上不同颜色的圆点。遮住瓶身轮流闻一闻，清凉和酸甜各有了自己的颜色。","tags":["香气","观察"],"date":"2099-10-12"},{"id":"n07","library":"阳台花园","title":"豆藤给细绳打了个结","body":"昨天才在花盆边挂好细绳，今天豆藤的尖端已经绕了上去。给绳子系上三段彩线，正好能记录它每天爬到了哪一段。","tags":["攀藤","记录"],"date":"2099-10-25"},{"id":"n08","library":"阳台花园","title":"雨后叶尖的小镜子","body":"雨停后，一颗圆水珠挂在叶尖，里面藏着倒过来的花盆。挪近一张画着星星的纸卡，水珠里又亮起了一颗小星星。","tags":["雨滴","光影"],"date":"2099-11-03"},{"id":"n09","library":"厨房实验","title":"薄荷柠檬冰格","body":"在冰格里放一小片柠檬和两片薄荷叶，分两次加水冷冻。第一层先把叶片固定住，冻好的冰块里就有了一扇绿色小窗。","tags":["冰块","香气"],"date":"2099-09-24"},{"id":"n10","library":"厨房实验","title":"紫薯泥的螺旋花纹","body":"把紫薯泥和原味酸奶分层装进小碗，沿着碗边慢慢绕一圈。勺尖划过的地方拖出细细的紫线，像一枚摊开的蜗牛壳。","tags":["配色","甜点"],"date":"2099-10-17"},{"id":"n11","library":"厨房实验","title":"燕麦的脆度记录","body":"把一把脆燕麦分成三份，隔几分钟往同一碗酸奶里撒一份。最后一勺刚好能尝到三种口感，从绵软到咔嚓作响。","tags":["燕麦","记录"],"date":"2099-11-09"},{"id":"n12","library":"厨房实验","title":"玻璃瓶里的彩虹沙拉","body":"把玉米粒、紫甘蓝和黄瓜丁一层层铺进宽口玻璃瓶。瓶身转到另一面，一颗滚进黄瓜堆里的玉米粒像藏在草丛里的小太阳。","tags":["沙拉","配色"],"date":"2099-11-27"},{"id":"n06","library":"厨房实验","title":"薄荷与柠檬的气味卡","body":"把薄荷叶和一小片柠檬皮分装在两只玻璃瓶里，瓶底贴上不同颜色的圆点。遮住瓶身轮流闻一闻，清凉和酸甜各有了自己的颜色。","tags":["香气","观察"],"date":"2099-10-12"}]</script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const norm = t => t.normalize('NFKC').toLowerCase().trim().replace(/\s+/gu,' ');
+const order = (a,b) => a<b ? -1 : a>b ? 1 : 0;
+const unique = a => Array.from(new Set(a));
+const validDate = s => /^\d{4}-\d\d-\d\d$/.test(s) && !s.startsWith('0000') &&
+  Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s;
+const clean = s => typeof s==='string' && s.trim() && !/[\p{C}\p{Zl}\p{Zp}]/u.test(s);
+function prepare(records) {
+  const merged = new Map();
+  if (!Array.isArray(records)) throw Error('需要 JSON 数组');
+  for (const n of records) {
+    if (!n || Object.keys(n).sort().join(',')!=='body,date,id,library,tags,title' ||
+        !Array.isArray(n.tags) || ![n.id,n.library,n.title,...n.tags,n.date].every(clean) ||
+        typeof n.body!=='string' || /[\p{C}]/u.test(n.body.replace(/[\n\r\t]/g,'')) || !validDate(n.date))
+      throw Error('请检查笔记字段和日期格式');
+    const version = JSON.stringify([n.title,n.body,n.tags,n.date]);
+    if (merged.has(n.id)) {
+      const old = merged.get(n.id);
+      if (old.version!==version) throw Error('同一编号对应多份不同内容，请先核对版本');
+      if (!old.libraries.includes(n.library)) old.libraries.push(n.library);
+    } else {
+      merged.set(n.id, {id:n.id,title:n.title,body:n.body,tags:n.tags,date:n.date,
+        libraries:[n.library],version,fields:[n.title,n.body,...n.tags].map(norm)});
+    }
+  }
+  return [...merged.values()];
+}
+function find(notes, f) {
+  const hits = notes.filter(n =>
+    (!f.library || n.libraries.some(l=>norm(l)===norm(f.library))) &&
+    (!f.tag || n.tags.some(t=>norm(t)===norm(f.tag))) &&
+    (!f.since || n.date>=f.since) && (!f.until || n.date<=f.until) &&
+    f.terms.every(q=>n.fields.some(s=>s.includes(q))));
+  return hits.sort((a,b)=>(f.oldest?1:-1)*order(a.date,b.date) || order(a.id,b.id));
+}
+function node(tag,text) {
+  const item=document.createElement(tag);
+  if(text!==undefined) item.textContent=text;
+  return item;
+}
+function marked(parent,text,terms) {
+  if(!terms.length || text.normalize('NFKC').toLowerCase().length!==text.length) {
+    parent.append(document.createTextNode(text)); return;
+  }
+  const raw=text.normalize('NFKC').toLowerCase();
+  let offset=0;
+  while(offset<text.length) {
+    let start=text.length, length=0;
+    for(const word of terms) {
+      const pos=raw.indexOf(word,offset);
+      if(pos!==-1 && (pos<start || (pos===start && word.length>length))) {
+        start=pos; length=word.length;
+      }
+    }
+    parent.append(document.createTextNode(text.slice(offset,start)));
+    if(!length) break;
+    parent.append(node('mark',text.slice(start,start+length)));
+    offset=start+length;
+  }
+}
+let notes=[], visible=30, copies=0;
+function render(resetPage=true) {
+  if(resetPage) visible=30;
+  const terms=unique(norm(el('q').value).split(' ').filter(Boolean));
+  const f={terms, library:el('library').value, tag:el('tag').value,
+    since:el('since').value,until:el('until').value,oldest:el('sort').value==='old'};
+  const badDates=f.since && f.until && f.since>f.until;
+  const hits=badDates ? [] : find(notes,f);
+  el('count').textContent=hits.length+' 篇笔记';
+  el('stats').textContent=copies>0?'已合并 '+copies+' 条重复收录':'';
+  const list=el('results');
+  list.replaceChildren();
+  if(!hits.length){
+    const notice=node('div',badDates?'开始日期不能晚于结束日期。':'没有匹配的笔记，试试减少关键词或重置筛选。');
+    notice.className='notice'; list.append(notice);
+  }
+  for(const n of hits.slice(0,visible)){
+    const card=node('article'), line=node('div'), tags=node('div');
+    line.className='line'; tags.className='tags';
+    line.append(node('span',n.libraries.join(' · ')),node('time',n.date));
+    const title=node('h3'), body=node('p');
+    marked(title,n.title,terms); marked(body,n.body,terms);
+    for(const t of n.tags){
+      const b=node('button','# '+t);
+      b.setAttribute('aria-pressed',String(f.tag===t));
+      b.addEventListener('click',()=>{el('tag').value=f.tag===t?'':t;render()});
+      tags.append(b);
+    }
+    card.append(line,title,body,tags);
+    list.append(card);
+  }
+  el('more').hidden=hits.length<=visible;
+}
+function reset(q='') {
+  for(const k of ['library','tag','since','until'])el(k).value='';
+  el('q').value=q;el('sort').value='new';render();
+}
+function load(records, example) {
+  const fresh=prepare(records);
+  notes=fresh;copies=records.length-notes.length;
+  for(const [id,field,label] of [['library','libraries','全部笔记库'],['tag','tags','全部标签']]){
+    const select=el(id);
+    select.replaceChildren(new Option(label,''));
+    for(const option of unique(notes.flatMap(n=>n[field]))) select.append(new Option(option,option));
+  }
+  el('message').hidden=true;
+  el('mode').textContent=example?'虚构样例':'本地笔记';
+  el('forget').hidden=example;el('examples').hidden=!example;
+  reset(example?'薄荷':'');
+}
+function demo(){load(JSON.parse(el('sample').textContent),true)}
+el('openFiles').addEventListener('click',()=>el('files').click());
+el('files').addEventListener('change',async event=>{
+  const files=Array.from(event.target.files);
+  event.target.value='';
+  if(!files.length)return;
+  el('openFiles').disabled=true;el('forget').disabled=true;
+  try{
+    const records=[];
+    for(const file of files){
+      const input=JSON.parse(await file.text());
+      if(!Array.isArray(input))throw Error('文件格式无效');
+      for(const n of input) records.push(n);
+    }
+    load(records,false);
+  }catch(e){
+    el('message').textContent='未切换笔记集。请检查 JSON 字段、日期和同一编号的内容是否一致。';
+    el('message').hidden=false;
+  }finally{
+    el('openFiles').disabled=false;el('forget').disabled=false;
+  }
+});
+el('forget').addEventListener('click',demo);
+el('q').addEventListener('input',()=>render());
+for(const id of ['library','tag','since','until','sort']) el(id).addEventListener('change',()=>render());
+el('reset').addEventListener('click',()=>reset());
+el('more').addEventListener('click',()=>{visible+=30;render(false)});
+for(const b of el('examples').querySelectorAll('button'))b.addEventListener('click',()=>reset(b.textContent));
+demo();
+</script>
+</body>
+</html>

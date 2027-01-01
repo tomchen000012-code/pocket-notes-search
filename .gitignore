@@ -1,0 +1,7 @@
+*
+!.gitignore
+!README.md
+!sample.json
+!demo.html
+!search.py
+!test_search.py
